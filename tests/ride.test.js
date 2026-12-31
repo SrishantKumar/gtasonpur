@@ -1,3 +1,5 @@
+import {schoolLot,schoolPoint,schoolX,schoolZ,visitSchool,roadV} from '../src/world/schoolSite.js'
+import {tailorLot,visitTailor,tailorPoint,tx,tz} from '../src/world/tailorSite.js'
 import {naulakhaLot,pointN,parkingN,visitN} from '../src/world/naulakhaSite.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -12,10 +14,40 @@ const original=global.fetch
 global.fetch=async url=>({ok:true,json:()=>JSON.parse(readFileSync('public'+url))})
 const data=await load()
 global.fetch=original
-data.homes=data.homes.filter(h=>h.id!==footprint&&!h.parts.some(r=>r[0].some(inCourt)||r[0].some(naulakhaLot)))
-data.trees=data.trees.filter(t=>!inCourt(t)&&!naulakhaLot(t)&&!stationLot(t)&&!inMela(t)&&clearOfFair(t))
+data.homes=data.homes.filter(h=>h.id!==footprint&&!h.parts.some(r=>r[0].some(schoolLot)||r[0].some(inCourt)||r[0].some(naulakhaLot)))
+data.trees=data.trees.filter(t=>!schoolLot(t)&&!tailorLot(t)&&!inCourt(t)&&!naulakhaLot(t)&&!stationLot(t)&&!inMela(t)&&clearOfFair(t))
 connectMela(data.features)
 const world=streets(data)
+test('Girls High School opens onto the side road off the tailor lane',()=>{
+  assert.deepEqual([schoolX,schoolZ],project([85.162778,25.695833]))
+  assert.equal(world.places[10],visitSchool)
+  assert.ok(networkFor(world.roads,true)(visitSchool)(visitTailor))
+  const sample=(u,v,bike=false)=>{
+    const {x,z}=schoolPoint(u,v)
+    return world.sample(x,z,.35,false,bike)
+  }
+  assert.ok(visitSchool.x>schoolX+15)
+  assert.ok(sample(-2.15,roadV-.55,true)?.road)
+  for(const u of [-8,0,8])assert.ok(sample(u,roadV,true)?.road)
+  for(let v=roadV;v>=0;v-=.1)assert.ok(sample(0,v))
+  assert.equal(sample(0,0).label,visitSchool.name)
+  assert.equal(sample(0,6,true),null)
+  for(const [u,v] of [[2,6],[-8,6],[0,-4],[10.5,2],[8.3,-2]])assert.equal(sample(u,v),null)
+})
+test('Sinha Ladies Tailor opens onto the mapped lane with a pedestrian-only aisle',()=>{
+  assert.deepEqual([tx,tz],project([85.1632345,25.695601]))
+  assert.ok(networkFor(world.roads,true)(visitTailor)(world.parking))
+  const {parking}=visitTailor
+  assert.ok(world.sample(parking.x,parking.z,1,false,true)?.road)
+  const sample=(u,v,bike=false)=>{
+    const {x,z}=tailorPoint(u,v)
+    return world.sample(x,z,.35,false,bike)
+  }
+  for(let v=3.15;v>=-4;v-=.1)assert.ok(sample(0,v))
+  assert.equal(sample(0,0,true),null)
+  assert.equal(sample(0,-2).label,visitTailor.name)
+  for(const u of [-1,1,-4])assert.equal(sample(u,-2),null)
+})
 test('Gaj Grah faces north and leaves the bridge roundabout clear',()=>{
   const ctx={fillRect(){},strokeRect(){},fillText(){}}
   global.document={createElement:()=>({getContext:()=>ctx})}
@@ -166,13 +198,13 @@ test('Naulakha street, gate, both aisles, marble steps and closed shrines',()=>{
 import * as T from 'three'
 import {navigation} from '../src/player/camera.js'
 
-test('Naulakha wide view frames the player and finial, tilts and resets',t=>{
+function setupNavigation(t,search){
   const events={},label={}
   const button={setAttribute(){},querySelector:()=>label}
   const listen=(k,f)=>{events[k]=f}
   const canvas={addEventListener:listen,setPointerCapture(){}}
   const mocks={
-    location:{search:'?naulakha=0&wide=1'},
+    location:{search},
     window:{addEventListener:listen},
     document:{getElementById:()=>button,createElement:()=>({getContext:()=>({fillRect(){},fillText(){}})})}
   }
@@ -183,6 +215,26 @@ test('Naulakha wide view frames the player and finial, tilts and resets',t=>{
   }
   const cam=new T.PerspectiveCamera(57,16/9,.08,680)
   const nav=navigation(cam,canvas,new T.Scene(),world)
+  return {nav,cam,canvas,events,button,label}
+}
+
+test('normal game allows quick travel to stop 10 and walking into the tailor shop',t=>{
+  const {nav,cam,events}=setupNavigation(t,'')
+  assert.equal(nav.p.place,world.places[0].name)
+  assert.equal(world.places[9],visitTailor)
+  assert.ok(nav.jump(world.places[9]))
+  assert.equal(nav.p.mounted,false)
+  events.keydown({code:'KeyW'})
+  for(let i=0;i<120;i++)nav.update(1/60)
+  events.keyup({code:'KeyW'})
+  assert.equal(nav.p.label,visitTailor.name)
+  assert.equal(cam.fov,69)
+  assert.equal(cam.position.x,nav.p.x)
+  assert.equal(cam.position.z,nav.p.z)
+})
+
+test('Naulakha wide view frames the player and finial, tilts and resets',t=>{
+  const {nav,cam,canvas,events,button,label}=setupNavigation(t,'?naulakha=0&wide=1')
   const settle=()=>{for(let i=0;i<120;i++)nav.update(1/60);cam.updateMatrixWorld()}
   settle()
   const {p}=nav

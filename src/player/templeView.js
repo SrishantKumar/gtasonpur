@@ -1,3 +1,5 @@
+import {nearSchool,schoolPoint} from '../world/schoolSite.js'
+import {nearTailor,tailorPoint} from '../world/tailorSite.js'
 import {gx,gz,nearGaj} from '../world/gajGrah.js'
 import {nx,nz,pointN} from '../world/naulakhaSite.js'
 import {inMela,melaPoint,scale as fairScale} from '../world/melaSite.js'
@@ -40,8 +42,15 @@ export function templeView(camera,p,bridge){
   let flying=query.has('drone')
   let second=query.has('naulakha')
   const statue=[[0,3.3,-10,0,3.46,0,48],[3.6,5,-6,0,4.45,0,48],[-15,19,-16,6,2,9,60]]
-  let shots=query.has('gaj')?statue:query.has('mela')?fair:flying?drone:second?views:hariharnath
-  let mode=shots===statue?Number(query.get('gaj')):shots===fair?Number(query.get('mela')):flying?Number(query.get("drone"))||1:Number(query.get(second?'naulakha':'mandir'))||0
+  const shop=[[-7,2.3,5.3,-1.6,2.74,-.4,62],[-2,2.7,7.9,-2.3,3,-1.3,52],[.18,1.76,-.27,-.34,1.29,-2.52,82]]
+  const campus=[
+    [0,1.7,11.8,0,2.55,5.9,58],[-9,2,11.2,-3,2.4,5,62],
+    [0,1.8,5.55,0,3.7,-3,75],[12,14,20,0,2,0,54]
+  ]
+  const locations={school:campus,tailor:shop,gaj:statue,mela:fair,drone,naulakha:views,mandir:hariharnath}
+  const selected=Object.keys(locations).find(key=>query.has(key))||'mandir'
+  let shots=locations[selected]
+  let mode=Number(query.get(selected))||(shots===drone?1:0)
   if(!shots[mode-1])mode=0
   const toggle=()=>{
     if(p.paused)return
@@ -49,7 +58,7 @@ export function templeView(camera,p,bridge){
       second=Math.hypot(p.x-nx,p.z-nz)<Math.hypot(p.x-east,p.z-south)
       const [x,z]=bridge.local(p.x,p.z)
       flying=x> -90&&x<bridge.length+90&&Math.abs(z)<140
-      shots=nearGaj(p.x,p.z)?statue:inMela([p.x,p.z])?fair:flying?drone:second?views:hariharnath
+      shots=nearSchool(p.x,p.z)?campus:nearTailor(p.x,p.z)?shop:nearGaj(p.x,p.z)?statue:inMela([p.x,p.z])?fair:flying?drone:second?views:hariharnath
     }
     mode=(mode+1)%(shots.length+1)
     document.body.classList.toggle('aerial',!!mode)
@@ -76,9 +85,9 @@ export function templeView(camera,p,bridge){
       return target
     }
     target.userData.drone=false
-    if(shots===statue||shots===fair||second){
+    if(shots!==hariharnath){
       const [u,h,v,tx,ty,tz,fov]=shots[mode-1]
-      const point=shots===statue?(x,z)=>({x:gx+x,z:gz+z}):shots===fair?melaPoint:pointN
+      const point=shots===campus?schoolPoint:shots===shop?tailorPoint:shots===statue?(x,z)=>({x:gx+x,z:gz+z}):shots===fair?melaPoint:pointN
       const eye=point(u,v),aim=point(tx,tz)
       const scale=shots===fair?fairScale:1
       target.set(aim.x,ty*scale,aim.z)

@@ -1,3 +1,5 @@
+import {schoolSurface,visitSchool} from './schoolSite.js'
+import {tailorSurface,visitTailor} from './tailorSite.js'
 import {gx,gz,islandRadius,visitGaj,mandirSign} from './gajGrah.js'
 import {grounds,sectors} from './melaDistrict.js'
 import {melaGate,melaSurface} from './melaSite.js'
@@ -72,6 +74,10 @@ export function streets(data,field){
   }
   function base(x,z,radius,camera,bike){
     if(Math.abs(x)>X-1||Math.abs(z)>Z-1)return null
+    const campus=schoolSurface(x,z,radius,bike)
+    if(campus!==undefined)return campus
+    const shop=tailorSurface(x,z,radius,bike)
+    if(shop!==undefined)return shop
     const distance=Math.hypot(x-gx,z-gz)
     if(distance<islandRadius+radius)return null
     const label=distance<15?visitGaj.name:melaSurface(x,z,radius)
@@ -135,7 +141,7 @@ export function streets(data,field){
     {name:'Sonepur Junction',...stationParking},
     {name:'Old Sonpur–Hajipur bridge',...mid(named('Old sonpur-hajipur bridge'))},
     {name:'New Sonpur–Hajipur bridge',...mid(named('new sonpur - hajipur bridge'))},
-    visitN,melaGate,visitGaj
+    visitN,melaGate,visitGaj,visitTailor,visitSchool
   ]
   const fairStops=[melaGate,...sectors.map(({name,sites})=>{
     const [x,z]=sites[0],road=near(x,z)

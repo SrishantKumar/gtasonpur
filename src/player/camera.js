@@ -1,3 +1,4 @@
+import {inWorkshop} from '../world/tailorSite.js'
 import {pointN,na,parkingN,localN,visitN} from '../world/naulakhaSite.js'
 import {east,south,heading} from '../world/mandir.js'
 import * as T from 'three'
@@ -160,7 +161,7 @@ export function navigation(camera,canvas,scene,world){
     const v=(p.x-east)*Math.sin(heading)+(p.z-south)*Math.cos(heading)
     const [nu,nv]=localN(p.x,p.z)
     const hall=Math.abs(nu)<8.78&&nv<-16.05&&nv> -41.97
-    const inside=!p.mounted&&(hall||(Math.abs(u)<4.7&&v> -4.45&&v<5.05))
+    const inside=!p.mounted&&(inWorkshop(p.x,p.z)||hall||(Math.abs(u)<4.7&&v> -4.45&&v<5.05))
     actor.rider.visible=expanded||!inside
     if(inside&&!expanded){
       camera.position.set(p.x,p.y+(p.character==="child"?1.17:1.59),p.z)

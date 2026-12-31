@@ -52,7 +52,7 @@ export function relief(scene,field,ground,layers,site,palette){
     ground.geometry.computeVertexNormals()
     ground.geometry.computeBoundingSphere()
     for(const apply of updates)apply()
-    for(const obj of [site.root,layers.Mandir,layers.Station,layers.Mela,layers.GajGrah])obj.position.y=field.ground(obj.position.x,obj.position.z)
+    for(const obj of [site.root,layers.Mandir,layers.Station,layers.Mela,layers.GajGrah,layers.Tailor,layers.School])obj.position.y=field.ground(obj.position.x,obj.position.z)
     for(const stand of layers.Markets.children)stand.position.y=field.ground(stand.position.x,stand.position.z)
     if(bridge){
       scene.remove(bridge)

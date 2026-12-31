@@ -1,3 +1,5 @@
+import {schoolX,schoolZ} from './schoolSite.js'
+import {tx,tz} from './tailorSite.js'
 import {gx,gz} from './gajGrah.js'
 import {grounds} from './melaDistrict.js'
 import {mx,mz} from './melaSite.js'
@@ -10,7 +12,7 @@ const cols=1000,rows=736,dx=2*X/cols,dz=2*Z/rows,stride=cols+1
 const smooth=t=>t*t*(3-2*t)
 const clamp=t=>Math.min(1,Math.max(0,t))
 const station=stationPoint(0,0)
-const pads=[...grounds.map(({x,z})=>[x,z,18]),[gx,gz,13],[mx,mz,91],[east,south,39],[nx,nz,48],[station.x,station.z,115]]
+const pads=[...grounds.map(({x,z})=>[x,z,18]),[schoolX,schoolZ,24],[tx,tz,20],[gx,gz,13],[mx,mz,91],[east,south,39],[nx,nz,48],[station.x,station.z,115]]
 export function elevation(features,config){
   const size=stride*(rows+1)
   const terrain=new Float32Array(size),banks=new Float32Array(size),water=new Uint8Array(size)

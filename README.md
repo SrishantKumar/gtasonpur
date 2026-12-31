@@ -82,6 +82,14 @@ From map entry 5, hold **Q** on the road bridge to look towards the railway whil
 
 The red coaches travel east towards Hajipur and the blue coaches travel west towards Sonepur. Each locomotive pulls nine coaches along its own mapped track, including the sloped ends. Trains run on a repeated game schedule near the crossing and pause with the game. These services are independent of the trains parked at Sonepur Junction.
 
+## Pahadichak Girls High School
+
+Choose **11 · Girls High School** on the map or open `/?school=0` to start on the lane near Sinha Ladies Tailor. Walk through the gate into the courtyard. Press **V** to cycle through four views and **Esc** to return to walking. The courtyard sits at 25.695833 N, 85.162778 E. Building dimensions are estimated from the reference photos.
+
+## Sinha Ladies Tailor
+
+Select **10 · Sinha Ladies Tailor** on the map or open `/?tailor=0`. Walk straight through the lavender doors to visit the workshop. The adjoining residence is exterior scenery. Press **V** nearby to cycle through the street, facade and workshop views, or **Esc** to resume walking. The model uses the business pin and estimated dimensions from the supplied Google Maps reference.
+
 ## Gaj Grah
 
 Select **9 · Gaj Grah** on the map or open `/?gaj=0`. The statue faces north at 25.69175° N, 85.18720° E on the Sonepur approach to Old Gandak Bridge. The southern exit behind the statue leads toward Naulakha Mandir. The sculpture and railing dimensions are estimated from the reference photos.

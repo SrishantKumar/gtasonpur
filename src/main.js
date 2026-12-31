@@ -1,3 +1,7 @@
+import {school} from './world/school.js'
+import {visitSchool,schoolLot} from './world/schoolSite.js'
+import {tailor} from './world/tailor.js'
+import {visitTailor,tailorLot} from './world/tailorSite.js'
 import {gajGrah,visitGaj,gx,gz} from './world/gajGrah.js'
 import {melaMarkets} from './world/melaMarkets.js'
 import {clearOfFair} from './world/melaDistrict.js'
@@ -73,10 +77,10 @@ async function start(){
   const render=templeLight(renderer,scene,camera,sun,fill)
   const ground=new T.Mesh(new T.PlaneGeometry(2*X,2*Z,field.cols,field.rows),terrain())
   ground.rotation.x=-Math.PI/2;ground.receiveShadow=true
-  const replaced=new Set(data.homes.filter(h=>h.id===footprint||h.parts.some(r=>r[0].some(stationLot)||r[0].some(inCourt)||r[0].some(naulakhaLot))).map(h=>h.id))
+  const replaced=new Set(data.homes.filter(h=>h.id===footprint||h.parts.some(r=>r[0].some(schoolLot)||r[0].some(stationLot)||r[0].some(inCourt)||r[0].some(naulakhaLot))).map(h=>h.id))
   data.homes=data.homes.filter(h=>!replaced.has(h.id))
   const secondTemple=naulakha(palette,data.homes)
-  data.trees=data.trees.filter(p=>!inCourt(p)&&!naulakhaLot(p)&&!stationLot(p)&&!inMela(p)&&clearOfFair(p)&&Math.hypot(p[0]-gx,p[1]-gz)>6)
+  data.trees=data.trees.filter(p=>!schoolLot(p)&&!tailorLot(p)&&!inCourt(p)&&!naulakhaLot(p)&&!stationLot(p)&&!inMela(p)&&clearOfFair(p)&&Math.hypot(p[0]-gx,p[1]-gz)>6)
   // Approximate the tree cover from the west-bank sequence. Check the
   // same footprints and journeys that the player will collide with.
   const bank=field.spans[0]
@@ -99,6 +103,8 @@ async function start(){
   layers.Markets=melaMarkets()
   const monument=gajGrah()
   layers.GajGrah=monument.root
+  layers.Tailor=tailor()
+  layers.School=school()
   scene.add(ground,...Object.values(layers))
   const site=await secondTemple
   scene.add(site.root)
@@ -115,6 +121,8 @@ async function start(){
   }
   if(new URLSearchParams(location.search).has('mela'))nav.jump(melaGate)
   if(new URLSearchParams(location.search).has('gaj'))nav.jump(visitGaj)
+  if(new URLSearchParams(location.search).has('tailor'))nav.jump(visitTailor)
+  if(new URLSearchParams(location.search).has('school'))nav.jump(visitSchool)
   const lights=festival(layers.Mandir)
   await garage(nav)
   const refresh=hud(nav,world,data.homes)

@@ -64,6 +64,7 @@ body.aerial #guide{display:none}
 #fairStops{min-width:310px}
 #fairStops>div{border-bottom:1px solid #ffffff24;padding:8px 0}
 #fairStops span{flex:1;font-weight:bold}
+@media(min-width:761px){#pause section{max-height:80vh;overflow-y:auto;scrollbar-width:thin}#list button{padding-block:min(.7vh,7px)}}
 #fairStops button,#fairBack{font-weight:bold;border-radius:7px;padding:8px;background:#293c53}
 #fairStops button:last-child{color:var(--mint)}
 #fairStops button:hover,#fairBack:hover{background:#405879}
