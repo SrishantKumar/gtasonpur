@@ -1,8 +1,10 @@
+import {grounds} from '../world/melaDistrict.js'
+import {plots,mx,mz,scale as fairScale} from '../world/melaSite.js'
 import {networkFor,distance} from '../world/routes.js'
 import {pointN,wallsN} from '../world/naulakhaSite.js'
 import {X,Z} from '../data/map.js'
 const $=s=>document.querySelector(s)
-const colors=['#ffcc57','#ff9968','#f393cc','#65e9e1','#b99aff','#83c8ff','#ff95be']
+const colors=['#ffcc57','#ff9968','#f393cc','#65e9e1','#b99aff','#83c8ff','#ff95be','#ff934d']
 function drawMap(ctx,world,homes,scale,mini,x=0,z=0){
   const limit=380/scale
   const visible=(a,b)=>Math.abs(a-x)<(mini?limit:ctx.canvas.width/(2*scale))+90&&Math.abs(b-z)<(mini?limit:ctx.canvas.height/(2*scale))+90
@@ -23,6 +25,12 @@ function drawMap(ctx,world,homes,scale,mini,x=0,z=0){
       return [q.x,q.z]
     }))
     ctx.fill()
+  }
+  ctx.fillStyle='#b96b44'
+  for(const [u,v,w,d] of plots)ctx.fillRect(mx+(u-w/2)*fairScale,mz+(v-d/2)*fairScale,w*fairScale,d*fairScale)
+  for(const ground of grounds){
+    ctx.fillStyle='#'+ground.color.toString(16).padStart(6,'0')
+    ctx.beginPath();path(ground.corners);ctx.fill()
   }
   ctx.fillStyle='#197c92'
   for(const rings of world.water){ctx.beginPath();rings.forEach(path);ctx.fill('evenodd')}
@@ -198,7 +206,55 @@ export function hud(nav,world,homes){
     const pos=world.near(pin.x,pin.z)
     travel({...pos,name:pos.r.p.name||'Sonepur'})
   }
+  const fair=$('#fairDialog'),zoomMap=$('#fairZoom')
+  const district=$('#fairZoom canvas'),sketch=$('#fairZoom img')
+  const switches=document.querySelectorAll('#fairMaps button')
+  switches.forEach((button,i)=>button.onclick=()=>{
+    district.hidden=i!==0;sketch.hidden=i===0
+    switches.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+    zoomMap.setAttribute('aria-pressed','false')
+  })
+  $('#fairGuide').onclick=()=>{
+    const c=district.getContext('2d')
+    c.save()
+    c.translate(800,585);c.translate(-510,-1160)
+    drawMap(c,world,homes,1,false,510,1160)
+    c.font='bold 28px Arial';c.textAlign='center';c.textBaseline='middle'
+    for(const [i,stop] of world.fairStops.entries()){
+      c.beginPath();c.arc(stop.x,stop.z,27,0,Math.PI*2)
+      c.fillStyle='#ffc467';c.fill();c.lineWidth=5;c.strokeStyle='#111927';c.stroke()
+      c.fillStyle='#111927';c.fillText(String(i+1),stop.x,stop.z+1)
+    }
+    c.restore()
+    fair.showModal()
+  }
+  $('#fairBack').onclick=()=>fair.close()
+  zoomMap.onclick=()=>zoomMap.setAttribute('aria-pressed',zoomMap.getAttribute('aria-pressed')!=='true')
+  for(const [i,dest] of world.fairStops.entries()){
+    const row=document.createElement('div'),label=document.createElement('span')
+    const number=document.createElement('b')
+    number.textContent=i+1
+    label.textContent=dest.name
+    row.append(number,label)
+    for(const action of ['Route','Travel']){
+      const button=document.createElement('button')
+      button.textContent=action
+      button.setAttribute('aria-label',action+' to '+dest.name)
+      button.onclick=()=>{
+        fair.close()
+        if(action==='Travel')travel(dest)
+        else{
+          setPin(dest)
+          level=3
+          view(dest.x,dest.z)
+        }
+      }
+      row.append(button)
+    }
+    $('#fairStops').append(row)
+  }
   function toggle(){
+    if(fair.open)return fair.close()
     if(modal.open)return close()
     p.paused=true;modal.showModal();paint()
   }
@@ -273,6 +329,7 @@ export function hud(nav,world,homes){
       if(distance<nearest){name=dest.name;nearest=distance}
     }
     if(p.road?.p.name)name=p.road.p.name
+    for(const g of grounds)if(Math.hypot(p.x-g.x,p.z-g.z)<23)name=g.name
     if(p.label)name=p.label
     const parkingDistance=Math.hypot(p.x-p.bx,p.z-p.bz)
     ride.hidden=!p.mounted&&parkingDistance>=2.5

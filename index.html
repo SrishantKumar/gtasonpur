@@ -28,6 +28,7 @@
 </section>
 <article>
 <div id="mapTools">
+<button id="fairGuide">Mela guide</button>
 <button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomLevel" title="Show entire city">1×</button><button id="zoomIn" aria-label="Zoom in">+</button>
 <button id="locate">◎ &nbsp;My location</button>
 <button id="roadJump" hidden>Travel to road</button><button id="clearRoute" hidden>Clear pin</button>
@@ -36,5 +37,16 @@
 </main>
 <footer><span>Built by Srishant Kumar</span><span>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, <a href="https://overturemaps.org/">Overture Maps Foundation</a> · Google Open Buildings · Microsoft ML Buildings · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a> · Materials by <a href="https://polyhaven.com/">Poly Haven</a></span></footer>
 <button id="resume">Resume &nbsp; <kbd>Esc</kbd></button></dialog>
+<dialog id="fairDialog" aria-labelledby="fairTitle">
+  <div class="fairHeader"><div><small>SONEPUR &nbsp; / &nbsp; 2023</small><h2 id="fairTitle">Harihar Kshetra Mela</h2></div>
+    <button id="fairBack">Back to map &nbsp; Esc</button></div>
+  <div class="fairContent">
+    <div>
+      <div id="fairMaps"><button aria-pressed="true">Game locations</button><button aria-pressed="false">2023 map</button></div>
+      <button id="fairZoom" aria-label="Zoom fair map" aria-pressed="false"><canvas width="1600" height="1170" aria-label="Fair stops and city streets"></canvas><img hidden src="/mela-2023.png" alt="हरिहर क्षेत्र सोनपुर मेला 2023 नजरी नक्शा"></button>
+      <p>Click the map to zoom. Game locations follow the 2023 sketch approximately.</p></div>
+    <div id="fairStops"></div>
+  </div>
+</dialog>
 <div id="loading">SONEPUR</div>
 <script type="module" src="/src/main.js"></script></body></html>

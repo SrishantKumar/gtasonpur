@@ -1,3 +1,5 @@
+import {grounds,sectors} from './melaDistrict.js'
+import {melaGate,melaSurface} from './melaSite.js'
 import {naulakhaFloor,visitN} from './naulakhaSite.js'
 import {sanctuaryFloor} from './sanctum.js'
 import {stationParking,stationSurface} from './station.js'
@@ -28,6 +30,7 @@ export function streets(data,field){
         cells.get(k).push(obj)
       }
   }
+  for(const {x,z,corners} of grounds)put({rings:[corners]},x-11,z-11,x+11,z+11,2)
   for(const h of data.homes)for(const rings of h.parts){
     const xs=rings[0].map(p=>p[0]),zs=rings[0].map(p=>p[1])
     put({rings},Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs),1)
@@ -67,6 +70,8 @@ export function streets(data,field){
   }
   function base(x,z,radius,camera,bike){
     if(Math.abs(x)>X-1||Math.abs(z)>Z-1)return null
+    const label=melaSurface(x,z,radius)
+    if(label===null)return null
     const site=naulakhaFloor(x,z,radius,bike)
     if(site!==undefined)return site
     const station=stationSurface(x,z,radius,camera,bike)
@@ -108,7 +113,7 @@ export function streets(data,field){
       else if(o.p.railway&&d<2)y=Math.max(y,.29)
     }
     if(!camera&&!road&&(wet||water.some(rings=>rings.reduce((h,r)=>h!==inside(r,x,z),false))))return null
-    return {y,road}
+    return {y,road,label}
   }
   const temple=(v)=>({x:east+v*Math.sin(heading),z:south+v*Math.cos(heading),yaw:heading})
 
@@ -125,7 +130,11 @@ export function streets(data,field){
     {name:'Sonepur Junction',...stationParking},
     {name:'Old Sonpur–Hajipur bridge',...mid(named('Old sonpur-hajipur bridge'))},
     {name:'New Sonpur–Hajipur bridge',...mid(named('new sonpur - hajipur bridge'))},
-    visitN
+    visitN,melaGate
   ]
-  return {field,places,parking,entrance,roads,rivers,rails,water,sample,near}
+  const fairStops=[melaGate,...sectors.map(({name,sites})=>{
+    const [x,z]=sites[0],road=near(x,z)
+    return {...road,name,yaw:Math.atan2(road.x-x,road.z-z)}
+  })]
+  return {field,fairStops,places,parking,entrance,roads,rivers,rails,water,sample,near}
 }

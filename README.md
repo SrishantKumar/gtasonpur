@@ -69,7 +69,7 @@ The map supplies road way 44692422 and two distinct railway ways 44692399 and 81
 
 Press H during play. The panel shows your coordinates, surface height and the current ground or bridge setting.
 
-- Use minus and plus on land to adjust a nearby point by 0.5 m or create one at your location. Points blend over the configured radius. The three main landmark sites stay level across their interiors.
+- Use minus and plus on land to adjust a nearby point by 0.5 m or create one at your location. Points blend over the configured radius. The landmark sites stay level across their interiors.
 - On the bridge, minus and plus adjust its overall deck height. Shift with minus or plus adjusts a local section. The endpoints taper into the approach roads.
 - Use [ and ] to shorten or lengthen the ramps in 10 m increments. U undoes one edit.
 - Press P to download the complete JSON. Replace `public/elevation.json` with that file and reload to keep the edits. Unsaved changes last only until reload.
@@ -81,3 +81,9 @@ The ground grid samples at about six metres. The initial elevation file covers t
 From map entry 5, hold **Q** on the road bridge to look towards the railway while riding. Release to return to the chase camera. **V** cycles through the drone views. For a direct start, open `/?gandak=365&night=0`.
 
 The red coaches travel east towards Hajipur and the blue coaches travel west towards Sonepur. Each locomotive pulls nine coaches along its own mapped track, including the sloped ends. Trains run on a repeated game schedule near the crossing and pause with the game. These services are independent of the trains parked at Sonepur Junction.
+
+## Sonepur Mela
+
+Press **M** and choose **8 · Sonepur Mela** to travel to the entrance. Select the numbered map pin for directions. Follow the market lane through the arch or take the loop past the rides. **N** switches lighting, **V** cycles three views and **Esc** returns to play.
+
+Open `/?mela=0` for the gate or `/?mela=1&night=1` for the illuminated aerial view. The east approach is pinned at 25.69318° N, 85.18318° E. Open **M → Mela guide** to compare the game roads with the 2023 sketch, route to each sector or travel directly. The sector locations are approximate. The attractions are animated scenery and cannot be boarded.

@@ -1,3 +1,7 @@
+import {melaMarkets} from './world/melaMarkets.js'
+import {clearOfFair} from './world/melaDistrict.js'
+import {mela} from './world/mela.js'
+import {inMela,melaGate,connectMela} from './world/melaSite.js'
 import {bridgeTrains} from './world/bridgeTrains.js'
 import {elevation} from './world/elevation.js'
 import {relief} from './world/relief.js'
@@ -24,6 +28,7 @@ import './ui/style.css'
 
 async function start(){
   const [data,palette,config]=await Promise.all([load(),finishes(),fetch('/elevation.json').then(r=>r.json()),preload()])
+  connectMela(data.features)
   const field=elevation(data.features,config)
   const renderer=new T.WebGLRenderer({canvas:document.querySelector('canvas'),antialias:true})
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))
@@ -70,7 +75,7 @@ async function start(){
   const replaced=new Set(data.homes.filter(h=>h.id===footprint||h.parts.some(r=>r[0].some(stationLot)||r[0].some(inCourt)||r[0].some(naulakhaLot))).map(h=>h.id))
   data.homes=data.homes.filter(h=>!replaced.has(h.id))
   const secondTemple=naulakha(palette,data.homes)
-  data.trees=data.trees.filter(p=>!inCourt(p)&&!naulakhaLot(p)&&!stationLot(p))
+  data.trees=data.trees.filter(p=>!inCourt(p)&&!naulakhaLot(p)&&!stationLot(p)&&!inMela(p)&&clearOfFair(p))
   // Approximate the tree cover from the west-bank sequence. Check the
   // same footprints and journeys that the player will collide with.
   const bank=field.spans[0]
@@ -88,6 +93,9 @@ async function start(){
     data.homes,data.trees,
     data.fixtures.filter(([id])=>!replaced.has(id)&&id!==oppositeRoof)),Mandir:mandir(data.homes.find(h=>h.id===oppositeRoof)?.height,palette),Station:station()}
   dressDistrict(layers,ground,palette)
+  const fair=mela(new T.TextureLoader().load('/mela-2023.png'))
+  layers.Mela=fair.root
+  layers.Markets=melaMarkets()
   scene.add(ground,...Object.values(layers))
   const site=await secondTemple
   scene.add(site.root)
@@ -102,6 +110,7 @@ async function start(){
     const [x,z]=span.at(t)
     nav.jump({name:'Old Gandak Bridge',x,z,yaw:Math.atan2(-span.c,-span.s)})
   }
+  if(new URLSearchParams(location.search).has('mela'))nav.jump(melaGate)
   const lights=festival(layers.Mandir)
   await garage(nav)
   const refresh=hud(nav,world,data.homes)
@@ -131,7 +140,8 @@ async function start(){
     sky.position.copy(camera.position)
     const frame=[p.reliefVersion,p.character,p.vehicle,p.night,p.x,p.z,p.yaw,p.view,p.speed,p.mounted,p.stopping,p.bx,p.bz,p.lean,p.brake,camera.fov.toFixed(2),camera.quaternion.x,camera.quaternion.y,camera.quaternion.z,camera.position.y,camera.position.x,camera.position.z,innerWidth,innerHeight].join(',')
     const moving=traffic(Math.min(.15,timer.getDelta()),p,target?.userData.drone)
-    if(!moving&&frame===last)return
+    const spinning=fair.update(camera.position,p.night,Math.min(.07,timer.getDelta()))
+    if(!spinning&&!moving&&frame===last)return
     last=frame
     if(target)sun.target.position.copy(target)
     else sun.target.position.set(p.x,0,p.z)

@@ -1,4 +1,5 @@
 import {nx,nz,pointN} from '../world/naulakhaSite.js'
+import {inMela,melaPoint,scale as fairScale} from '../world/melaSite.js'
 import * as T from 'three'
 import {east,south,heading} from '../world/mandir.js'
 
@@ -34,10 +35,11 @@ export function templeView(camera,p,bridge){
     [25,39,103,142,8,-4,56],
     [392,107,195,370,3,-41,48]
   ]
+  const fair=[[48,64,-90,0,4,0,60],[-9,22,-27,-27,17,8,57],[0,6,-46,0,9,50,63]]
   let flying=query.has('drone')
   let second=query.has('naulakha')
-  let shots=flying?drone:second?views:hariharnath
-  let mode=flying?Number(query.get("drone"))||1:Number(query.get(second?'naulakha':'mandir'))||0
+  let shots=query.has('mela')?fair:flying?drone:second?views:hariharnath
+  let mode=shots===fair?Number(query.get('mela')):flying?Number(query.get("drone"))||1:Number(query.get(second?'naulakha':'mandir'))||0
   if(!shots[mode-1])mode=0
   const toggle=()=>{
     if(p.paused)return
@@ -45,7 +47,7 @@ export function templeView(camera,p,bridge){
       second=Math.hypot(p.x-nx,p.z-nz)<Math.hypot(p.x-east,p.z-south)
       const [x,z]=bridge.local(p.x,p.z)
       flying=x> -90&&x<bridge.length+90&&Math.abs(z)<140
-      shots=flying?drone:second?views:hariharnath
+      shots=inMela([p.x,p.z])?fair:flying?drone:second?views:hariharnath
     }
     mode=(mode+1)%(shots.length+1)
     document.body.classList.toggle('aerial',!!mode)
@@ -62,7 +64,7 @@ export function templeView(camera,p,bridge){
   target.userData={}
   return ()=>{
     if(!mode)return null
-    if(flying){
+    if(shots===drone){
       const [a,h,b,c,y,d,fov]=drone[mode-1]
       const [x,z]=bridge.at(a,b),[tx,tz]=bridge.at(c,d)
       camera.position.set(x,h,z)
@@ -72,11 +74,13 @@ export function templeView(camera,p,bridge){
       return target
     }
     target.userData.drone=false
-    if(second){
-      const [u,h,v,tx,ty,tz,fov]=views[mode-1]
-      const eye=pointN(u,v),aim=pointN(tx,tz)
-      target.set(aim.x,ty,aim.z)
-      camera.position.set(eye.x,h,eye.z)
+    if(shots===fair||second){
+      const [u,h,v,tx,ty,tz,fov]=shots[mode-1]
+      const point=shots===fair?melaPoint:pointN
+      const eye=point(u,v),aim=point(tx,tz)
+      const scale=shots===fair?fairScale:1
+      target.set(aim.x,ty*scale,aim.z)
+      camera.position.set(eye.x,h*scale,eye.z)
       camera.lookAt(target);camera.fov=fov;camera.updateProjectionMatrix()
       return target
     }

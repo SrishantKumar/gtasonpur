@@ -2,7 +2,9 @@ import {naulakhaLot,pointN,parkingN,visitN} from '../src/world/naulakhaSite.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {load,X,Z} from '../src/data/map.js'
+import {load,X,Z,project} from '../src/data/map.js'
+import {clearOfFair,grounds} from '../src/world/melaDistrict.js'
+import {inMela,melaGate,connectMela,melaPoint,plots} from '../src/world/melaSite.js'
 import {streets} from '../src/world/streets.js'
 import {footprint,inCourt} from '../src/world/mandir.js'
 const original=global.fetch
@@ -10,8 +12,34 @@ global.fetch=async url=>({ok:true,json:()=>JSON.parse(readFileSync('public'+url)
 const data=await load()
 global.fetch=original
 data.homes=data.homes.filter(h=>h.id!==footprint&&!h.parts.some(r=>r[0].some(inCourt)||r[0].some(naulakhaLot)))
-data.trees=data.trees.filter(t=>!inCourt(t)&&!naulakhaLot(t)&&!stationLot(t))
+data.trees=data.trees.filter(t=>!inCourt(t)&&!naulakhaLot(t)&&!stationLot(t)&&!inMela(t)&&clearOfFair(t))
+connectMela(data.features)
 const world=streets(data)
+test('Mela connects to the city, has clear driving lanes and solid stalls and rides',()=>{
+  assert.deepEqual([melaGate.x,melaGate.z],project([85.18318,25.69318]))
+  for(const mounted of [false,true])
+    assert.ok(networkFor(world.roads,mounted)(melaGate)(world.parking))
+  for(const road of world.roads.filter(r=>r.p.name===melaGate.name)){
+    for(let i=0;i<=road.len;i+=.5){
+      const tile=world.sample(road.a+road.dx*i/road.len,road.b+road.dz*i/road.len,1,false,true)
+      assert.ok(tile?.road)
+    }
+  }
+  for(const [u,v] of plots){
+    const {x,z}=melaPoint(u,v)
+    assert.equal(world.sample(x,z),null)
+  }
+})
+test('every fair sector has a clear route, solid pavilions and accessible parking',()=>{
+  for(const {x,z} of grounds)assert.equal(world.sample(x,z),null)
+  for(const mounted of [true,false]){
+    const route=networkFor(world.roads,mounted)(melaGate)
+    for(const stop of world.fairStops){
+      assert.ok(world.sample(stop.x,stop.z,1),stop.name)
+      assert.ok(route(stop),stop.name)
+    }
+  }
+})
 test('all travel points and the ride out of the gate are clear',()=>{
   for(const p of world.places)assert.ok(world.sample(p.x,p.z,.46),p.name)
   const {x,z}=world.places[0]
