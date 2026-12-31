@@ -69,7 +69,7 @@ export function network(features){
       const road=batches.Roads
       if(area){road.fill(rings,y,new Color('#646971'));continue}
       ribbon(road,line,w+.76,y-.04,'#d6c6a6')
-      const asphalt=w>=8?'#4e5661':w<3?'#bc9d78':'#777878'
+      const asphalt=p['@id']==='local/home-lane'?'#a2907b':w>=8?'#4e5661':w<3?'#bc9d78':'#777878'
       ribbon(road,line,w,y,asphalt)
       for(const end of [line[0],line.at(-1)]){
         cap(road,end,w/2+.38,.10,'#d6c6a6')

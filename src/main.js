@@ -1,3 +1,6 @@
+import {connectHome,visitHome} from './world/homeSite.js'
+import {myHouse} from './world/myHouse.js'
+import {villageHouse,visitHouse} from './world/villageHouse.js'
 import {school} from './world/school.js'
 import {visitSchool,schoolLot} from './world/schoolSite.js'
 import {tailor} from './world/tailor.js'
@@ -33,6 +36,7 @@ import './ui/style.css'
 
 async function start(){
   const [data,palette,config]=await Promise.all([load(),finishes(),fetch('/elevation.json').then(r=>r.json()),preload()])
+  connectHome(data)
   connectMela(data.features)
   const field=elevation(data.features,config)
   const renderer=new T.WebGLRenderer({canvas:document.querySelector('canvas'),antialias:true})
@@ -105,6 +109,8 @@ async function start(){
   layers.GajGrah=monument.root
   layers.Tailor=tailor()
   layers.School=school()
+  layers.Home=myHouse(palette)
+  layers.VillageHouse=villageHouse(palette)
   scene.add(ground,...Object.values(layers))
   const site=await secondTemple
   scene.add(site.root)
@@ -113,6 +119,7 @@ async function start(){
   const world=streets(data,field)
   const traffic=bridgeTrains(scene,field,data.features)
   const nav=navigation(camera,renderer.domElement,scene,world)
+  if(!['naulakha','mela','gaj','tailor','school','house','gandak'].some(k=>new URLSearchParams(location.search).has(k)))nav.jump(visitHome)
   const showHeight=heightEditor(nav,world,field,apply)
   if(location.search.includes('gandak')){
     const span=field.spans[0],t=T.MathUtils.clamp(Number(new URLSearchParams(location.search).get('gandak'))||-18,-28,span.length+15)
@@ -123,6 +130,7 @@ async function start(){
   if(new URLSearchParams(location.search).has('gaj'))nav.jump(visitGaj)
   if(new URLSearchParams(location.search).has('tailor'))nav.jump(visitTailor)
   if(new URLSearchParams(location.search).has('school'))nav.jump(visitSchool)
+  if(new URLSearchParams(location.search).has('house'))nav.jump(visitHouse)
   const lights=festival(layers.Mandir)
   await garage(nav)
   const refresh=hud(nav,world,data.homes)

@@ -103,3 +103,7 @@ Press **V** near the roundabout to cycle through the front, detail and aerial vi
 Press **M** and choose **8 · Sonepur Mela** to travel to the entrance. Select the numbered map pin for directions. Follow the market lane through the arch or take the loop past the rides. **N** switches lighting, **V** cycles three views and **Esc** returns to play.
 
 Open `/?mela=0` for the gate or `/?mela=1&night=1` for the illuminated aerial view. The east approach is pinned at 25.69318° N, 85.18318° E. Open **M → Mela guide** to compare the game roads with the 2023 sketch, route to each sector or travel directly. The sector locations are approximate. The attractions are animated scenery and cannot be boarded.
+
+## Village houses
+
+Quick travel stop 12 opens the lane on foot with the vehicle parked nearby. Use `/?house=1&night=0` for the two adjoining houses, V for the balconies, lane and opposite boundary, and Esc to walk. The supplied location at 25.6953005 N, 85.1646899 E is treated as a panorama viewpoint. The cream and blue-striped homes face way 694292889. They have separate footprints, entrances and rooflines. Their heights, setbacks and unseen surfaces are estimates. The source panorama is excluded from game assets.

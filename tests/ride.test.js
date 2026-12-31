@@ -1,3 +1,4 @@
+import {connectHome,visitHome,homePoint,front,houseConfig} from '../src/world/homeSite.js'
 import {schoolLot,schoolPoint,schoolX,schoolZ,visitSchool,roadV} from '../src/world/schoolSite.js'
 import {tailorLot,visitTailor,tailorPoint,tx,tz} from '../src/world/tailorSite.js'
 import {naulakhaLot,pointN,parkingN,visitN} from '../src/world/naulakhaSite.js'
@@ -16,6 +17,7 @@ const data=await load()
 global.fetch=original
 data.homes=data.homes.filter(h=>h.id!==footprint&&!h.parts.some(r=>r[0].some(schoolLot)||r[0].some(inCourt)||r[0].some(naulakhaLot)))
 data.trees=data.trees.filter(t=>!schoolLot(t)&&!tailorLot(t)&&!inCourt(t)&&!naulakhaLot(t)&&!stationLot(t)&&!inMela(t)&&clearOfFair(t))
+connectHome(data)
 connectMela(data.features)
 const world=streets(data)
 test('Girls High School opens onto the side road off the tailor lane',()=>{
@@ -360,4 +362,119 @@ test('Gandak trains run in opposite directions on separate mapped tracks and fol
   }
   assert.equal(update(.1,{x:0,z:0},false),false)
   assert.ok(scene.children.every(train=>!train.visible))
+})
+
+import {visitHouse,housePoint} from '../src/world/villageHouse.js'
+
+test('village house fronts the supplied panorama and leaves the lane clear',()=>{
+  const pin=housePoint(2.1,1.85)
+  const [x,z]=project([85.1646899,25.6953005])
+  assert.ok(Math.hypot(pin.x-x,pin.z-z)<.001)
+  assert.equal(world.places[11],visitHouse)
+  assert.ok(world.sample(visitHouse.parking.x,visitHouse.parking.z,1,false,true)?.road)
+  assert.ok(networkFor(world.roads,true)(visitHouse)(visitTailor))
+  const sample=(u,v,r=.24)=>{
+    const q=housePoint(u,v)
+    return world.sample(q.x,q.z,r,false,r>1)
+  }
+  for(let u=-7;u<7;u+=.15)assert.ok(sample(u,7.85,1.01)?.road)
+  for(let v=7.85;v>.46;v-=.1)assert.ok(sample(1.25,v))
+  assert.equal(sample(1.25,-.1),null)
+  assert.equal(sample(2.04,1.19),null)
+  assert.equal(sample(-.14,1.16),null)
+  // Check that every nearby footprint is outside at least one lot edge.
+  const origin=housePoint(0,0),c=Math.cos(origin.yaw),s=Math.sin(origin.yaw)
+  for(const home of data.homes)for(const [ring] of home.parts){
+    if(Math.hypot(ring[0][0]-x,ring[0][1]-z)>30)continue
+    const local=ring.map(([a,b])=>[(a-origin.x)*c-(b-origin.z)*s,(a-origin.x)*s+(b-origin.z)*c])
+    assert.ok(local.every(([u])=>u< -5.08)||local.every(([u])=>u>5.08)||
+      local.every(([,v])=>v< -4.88)||local.every(([,v])=>v>.18),home.id)
+  }
+})
+
+test('joined houses have distinct thresholds, a crowned lane and an open path between solid walls',()=>{
+  const at=(u,v,r=.24)=>{
+    const q=housePoint(u,v)
+    return world.sample(q.x,q.z,r,false,r>1)
+  }
+  assert.equal(at(1.39,.73).y,.235)
+  assert.equal(at(6.2,1.6).y,.57)
+  assert.equal(at(6.2,.82),null)
+  assert.equal(at(6.2,2.2).y,.41)
+  assert.equal(at(6.2,2.66).y,.25)
+  for(let u=-17;u<16;u+=.25){
+    for(const v of [6.5,7.88,9.25])assert.ok(at(u,v,1.01)?.road)
+  }
+  assert.ok(at(0,7.88).y>at(0,5.61).y)
+  for(const u of [-6,4,10])assert.equal(at(u,11.55),null)
+  for(let v=8;v<=16;v+=.1)assert.ok(at(-1.13,v))
+})
+
+test('home gate, parking, access lane and through-road form a connected route',()=>{
+  const map=world
+  const {x,z,parking}=visitHome
+  assert.ok(map.sample(x,z,.35)?.road)
+  assert.ok(map.sample(parking.x,parking.z,1.01,false,true))
+  assert.ok(Math.hypot(x-parking.x,z-parking.z)<2.5)
+  const at=(u,v)=>{
+    const q=homePoint(u,v)
+    return map.sample(q.x,q.z,.24)
+  }
+  assert.equal(at(front,houseConfig.bay),null)
+  assert.equal(at(0,0),null)
+  assert.ok(at(front-.4,houseConfig.bay).y>at(front-1,houseConfig.bay).y)
+  const lane=map.roads.filter(r=>r.p['@id']==='local/home-lane')
+  assert.ok(lane.length)
+  for(const r of lane)for(let t=0;t<=1;t+=.025){
+    assert.ok(map.sample(r.a+t*r.dx,r.b+t*r.dz,1.01,false,true)?.road)
+  }
+  for(const mounted of [false,true])assert.ok(networkFor(map.roads,mounted)(visitHome)(map.parking))
+})
+
+test('the lane in front of home replaces the rear road and joins the northern road',()=>{
+  const lane=world.roads.filter(r=>r.p['@id']==='local/home-lane')
+  assert.ok(!world.roads.some(r=>r.p['@id']==='way/997068161'))
+  const last=lane.at(-1),end={x:last.a+last.dx,z:last.b+last.dz}
+  const centre=homePoint(0,0)
+  assert.ok(Math.abs(end.x-centre.x-24.3)<1)
+  assert.ok(Math.abs(end.z-centre.z+106.6)<1)
+  const north=world.roads.find(r=>r.p['@id']==='way/996849135'&&Math.hypot(r.a-end.x,r.b-end.z)<.001)
+  assert.ok(north)
+  const target={x:north.a+north.dx*.25,z:north.b+north.dz*.25}
+  for(const mounted of [false,true]){
+    const route=networkFor(world.roads,mounted)(target)(visitHome)
+    assert.ok(route.length<135)
+    assert.ok(route.points.some(p=>Math.hypot(p.x-end.x,p.z-end.z)<.001))
+  }
+})
+
+test('adjoining village houses have staggered backs and a straight lane to the junction',()=>{
+  const sample=(u,v,r=.24)=>{
+    const q=housePoint(u,v)
+    return world.sample(q.x,q.z,r,false,r>1)
+  }
+  assert.ok(!data.homes.some(h=>h.id==='25690db1-6090-44a9-8585-2bdf3c1069b6'))
+  for(const [u,v] of [[9.41,2.12],[15.19,2.12],[16.3,.93]])assert.ok(sample(u,v))
+  const lane=world.roads.find(r=>r.p['@id']==='local/home-lane')
+  assert.ok(Math.hypot(lane.dx,lane.dz)>36)
+  assert.ok(sample(-3,-25.6))
+  assert.equal(sample(-3,-24.9),null)
+  for(let v=-24;v<=-6;v++){
+    assert.equal(sample(-3,v),null)
+    if(v>=-14.65)assert.equal(sample(9,v),null)
+    else assert.ok(sample(6,v))
+    assert.ok(sample(9.55,v))
+    assert.ok(sample(10.45,v,1.01)?.road)
+  }
+})
+
+test('balcony overhang blocks the camera at the rear, leaving the long lane side clear',()=>{
+  const sample=(u,v,camera)=>{
+    const {x,z}=housePoint(u,v)
+    return world.sample(x,z,.19,camera)
+  }
+  assert.ok(sample(9.55,-12,true))
+  assert.ok(sample(3,-15.15,false))
+  assert.equal(sample(3,-15.15,true),null)
+  assert.ok(sample(3,-15.95,true))
 })

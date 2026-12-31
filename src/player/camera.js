@@ -1,3 +1,4 @@
+import {visitHome} from '../world/homeSite.js'
 import {inWorkshop} from '../world/tailorSite.js'
 import {pointN,na,parkingN,localN,visitN} from '../world/naulakhaSite.js'
 import {east,south,heading} from '../world/mandir.js'
@@ -197,10 +198,13 @@ export function navigation(camera,canvas,scene,world){
       camera.updateProjectionMatrix()
       return
     }
+    // Fit both storeys at the gate without changing the riding camera.
+    const frameHome=p.mounted?0:(1-T.MathUtils.smoothstep(Math.hypot(p.x-visitHome.x,p.z-visitHome.z),1,5))*
+      T.MathUtils.smoothstep(Math.cos(a-visitHome.yaw),.7,.99)
     const rise=p.mounted&&p.car?1.78+pitch*3.5:Math.abs(u)<9&&Math.abs(v)<10?Math.min(1.37,1.14+pitch*3.5):1.14+pitch*3.5+Math.max(0,3-arm)*.52
     camera.position.set(p.x+dx*arm,p.y+1.25+rise,p.z+dz*arm)
-    camera.lookAt(p.x-dx*1.9,p.y+1.35-pitch*1.1,p.z-dz*1.9)
-    camera.fov=smooth(camera.fov, (approach?70:57)+Math.abs(p.speed)*.25,7,dt)
+    camera.lookAt(p.x-dx*1.9,p.y+1.35-pitch*1.1+frameHome*1.25,p.z-dz*1.9)
+    camera.fov=smooth(camera.fov, (approach?70:57)+frameHome*33+Math.abs(p.speed)*.25,7,dt)
     camera.updateProjectionMatrix()
   }
   const approach=expanded?{...visitN,...pointN(0,6.85)}:visitN

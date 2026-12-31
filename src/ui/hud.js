@@ -1,3 +1,5 @@
+import {homeLot} from '../world/homeSite.js'
+import {housePoint,houseLots} from '../world/villageHouse.js'
 import {schoolPoint} from '../world/schoolSite.js'
 import {tailorPoint} from '../world/tailorSite.js'
 import {gx,gz,islandRadius} from '../world/gajGrah.js'
@@ -7,7 +9,7 @@ import {networkFor,distance} from '../world/routes.js'
 import {pointN,wallsN} from '../world/naulakhaSite.js'
 import {X,Z} from '../data/map.js'
 const $=s=>document.querySelector(s)
-const colors=['#ffcc57','#ff9968','#f393cc','#65e9e1','#b99aff','#83c8ff','#ff95be','#ff934d','#e6cf76','#eabbff','#abe58c']
+const colors=['#ffcc57','#ff9968','#f393cc','#65e9e1','#b99aff','#83c8ff','#ff95be','#ff934d','#e6cf76','#eabbff','#abe58c','#ffbd86','#ffabc0']
 function drawMap(ctx,world,homes,scale,mini,x=0,z=0){
   const limit=380/scale
   const visible=(a,b)=>Math.abs(a-x)<(mini?limit:ctx.canvas.width/(2*scale))+90&&Math.abs(b-z)<(mini?limit:ctx.canvas.height/(2*scale))+90
@@ -19,6 +21,20 @@ function drawMap(ctx,world,homes,scale,mini,x=0,z=0){
   ctx.beginPath()
   for(const h of homes)for(const rings of h.parts)if(visible(...rings[0][0]))path(rings[0])
   ctx.fill('evenodd')
+  ctx.fillStyle='#c28c95'
+  ctx.beginPath()
+  path(homeLot)
+  ctx.fill()
+  for(const [i,lot] of houseLots.entries()){
+    ctx.fillStyle=i?'#567a93':'#948767'
+    ctx.beginPath()
+    path(lot.map(([a,b])=>{
+      const q=housePoint(a,b)
+      return [q.x,q.z]
+    }))
+    ctx.fill()
+  }
+  ctx.fillStyle='#475562'
   for(const [u,v,w,d] of wallsN){
     const center=pointN(u,v)
     if(!visible(center.x,center.z))continue
@@ -166,7 +182,7 @@ export function hud(nav,world,homes){
     arrow(map,u/w*atlas.width,v/h*atlas.height,p.yaw,24)
     world.places.forEach((dest,i)=>{
       const [x,y]=pixel(dest)
-      const px=x+([36,-36,0,0,0,0,31,0,10,0,-27][i]||0),py=y+([0,0,-36,0,0,0,-24,0,-25,0,-31][i]||0)
+      const px=x+([36,-36,0,0,0,0,31,0,10,0,-27,32][i]||0),py=y+([0,0,-36,0,0,0,-24,0,-25,0,-31,-21][i]||0)
       markers[i].hidden=x<0||x>w||y<0||y>h
       markers[i].style.left=px+'px';markers[i].style.top=py+'px'
       map.beginPath();map.moveTo(x/w*atlas.width,y/h*atlas.height);map.lineTo(px/w*atlas.width,py/h*atlas.height)

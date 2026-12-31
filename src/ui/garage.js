@@ -8,7 +8,7 @@ export async function garage(nav){
   const {p}=nav,modal=$('garage'),apply=$('apply'),status=$('feedback')
   const params=new URLSearchParams(location.search)
   let character=valid(people,localStorage.character),vehicle=valid(rides,localStorage.vehicle)
-  p.night=(params.get('night')??localStorage.night??'1')==='1'
+  p.night=(params.get('night')??localStorage.night??'0')==='1'
   function updateLight(){
     $('lightName').textContent=p.night?'Day mode':'Night mode'
     $('night').setAttribute('aria-pressed',String(p.night))

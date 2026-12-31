@@ -1,3 +1,4 @@
+import {visitHome} from './homeSite.js'
 import {nx,nz} from './naulakhaSite.js'
 import * as T from 'three'
 import {east,south} from './mandir.js'
@@ -71,8 +72,9 @@ export function templeLight(renderer,scene,camera,sun,fill){
       camera.updateProjectionMatrix()
     }
     const second=1-T.MathUtils.smoothstep(Math.hypot(target.x-nx,target.z-nz-17),37,84)
-    const t=Math.max(second,1-T.MathUtils.smoothstep(Math.hypot(target.x-east,target.z-south),37,84))
-    sun.position.set(target.x+270,target.y+340-t*134+second*149,target.z+200+t*89-second*503)
+    const houses=1-T.MathUtils.smoothstep(Math.hypot(target.x-visitHome.x,target.z-visitHome.z),40,85)
+    const t=Math.max(houses,second,1-T.MathUtils.smoothstep(Math.hypot(target.x-east,target.z-south),37,84))
+    sun.position.set(target.x+270-570*houses,target.y+340-t*134+second*149,target.z+200+t*89-second*503-422*houses)
     sun.color.lerpColors(day,warm,t);sun.intensity=2.45+t*.95
     fill.color.lerpColors(sky,ambient,t);fill.intensity=1.32-.36*t
     sun.shadow.radius=1+1.6*t

@@ -1,3 +1,5 @@
+import {visitHome,homeSurface,apronHeight} from './homeSite.js'
+import {visitHouse,houseSurface,streetHeight} from './villageHouse.js'
 import {schoolSurface,visitSchool} from './schoolSite.js'
 import {tailorSurface,visitTailor} from './tailorSite.js'
 import {gx,gz,islandRadius,visitGaj,mandirSign} from './gajGrah.js'
@@ -74,6 +76,10 @@ export function streets(data,field){
   }
   function base(x,z,radius,camera,bike){
     if(Math.abs(x)>X-1||Math.abs(z)>Z-1)return null
+    const home=homeSurface(x,z,radius,bike)
+    if(home!==undefined)return home
+    const house=houseSurface(x,z,radius,camera)
+    if(house!==undefined)return house
     const campus=schoolSurface(x,z,radius,bike)
     if(campus!==undefined)return campus
     const shop=tailorSurface(x,z,radius,bike)
@@ -123,6 +129,7 @@ export function streets(data,field){
       else if(o.p.railway&&d<2)y=Math.max(y,.29)
     }
     if(!camera&&!road&&(wet||water.some(rings=>rings.reduce((h,r)=>h!==inside(r,x,z),false))))return null
+    y=Math.max(y,streetHeight(x,z),apronHeight(x,z))
     const toMandir=road?.p['@id']==='way/461606578'&&z<visitN.z+8
     return {y,road,label:label??(toMandir?'Naulakha Mandir Road':undefined)}
   }
@@ -141,7 +148,7 @@ export function streets(data,field){
     {name:'Sonepur Junction',...stationParking},
     {name:'Old Sonpur–Hajipur bridge',...mid(named('Old sonpur-hajipur bridge'))},
     {name:'New Sonpur–Hajipur bridge',...mid(named('new sonpur - hajipur bridge'))},
-    visitN,melaGate,visitGaj,visitTailor,visitSchool
+    visitN,melaGate,visitGaj,visitTailor,visitSchool,visitHouse,visitHome
   ]
   const fairStops=[melaGate,...sectors.map(({name,sites})=>{
     const [x,z]=sites[0],road=near(x,z)
