@@ -82,6 +82,12 @@ From map entry 5, hold **Q** on the road bridge to look towards the railway whil
 
 The red coaches travel east towards Hajipur and the blue coaches travel west towards Sonepur. Each locomotive pulls nine coaches along its own mapped track, including the sloped ends. Trains run on a repeated game schedule near the crossing and pause with the game. These services are independent of the trains parked at Sonepur Junction.
 
+## Gaj Grah
+
+Select **9 · Gaj Grah** on the map or open `/?gaj=0`. The statue faces north at 25.69175° N, 85.18720° E on the Sonepur approach to Old Gandak Bridge. The southern exit behind the statue leads toward Naulakha Mandir. The sculpture and railing dimensions are estimated from the reference photos.
+
+Press **V** near the roundabout to cycle through the front, detail and aerial views. Press **Esc** to resume play. Open `/?gaj=1&night=0` for the daylight view.
+
 ## Sonepur Mela
 
 [@sudeepsagar1807](https://github.com/sudeepsagar1807) contributed the fairground coordinates, the 2023 visitor map and the reference video used to design the market lanes and rides.

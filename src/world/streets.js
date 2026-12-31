@@ -1,3 +1,4 @@
+import {gx,gz,islandRadius,visitGaj,mandirSign} from './gajGrah.js'
 import {grounds,sectors} from './melaDistrict.js'
 import {melaGate,melaSurface} from './melaSite.js'
 import {naulakhaFloor,visitN} from './naulakhaSite.js'
@@ -36,6 +37,7 @@ export function streets(data,field){
     put({rings},Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs),1)
   }
   for(const [x,z] of data.trees)put({tree:true,x,z},x,z,x,z,1)
+  put({tree:true,...mandirSign},mandirSign.x,mandirSign.z,mandirSign.x,mandirSign.z,2)
   for(const f of data.features){
     const p=f.properties
     for(const rings of parts(f.geometry)){
@@ -70,7 +72,9 @@ export function streets(data,field){
   }
   function base(x,z,radius,camera,bike){
     if(Math.abs(x)>X-1||Math.abs(z)>Z-1)return null
-    const label=melaSurface(x,z,radius)
+    const distance=Math.hypot(x-gx,z-gz)
+    if(distance<islandRadius+radius)return null
+    const label=distance<15?visitGaj.name:melaSurface(x,z,radius)
     if(label===null)return null
     const site=naulakhaFloor(x,z,radius,bike)
     if(site!==undefined)return site
@@ -113,7 +117,8 @@ export function streets(data,field){
       else if(o.p.railway&&d<2)y=Math.max(y,.29)
     }
     if(!camera&&!road&&(wet||water.some(rings=>rings.reduce((h,r)=>h!==inside(r,x,z),false))))return null
-    return {y,road,label}
+    const toMandir=road?.p['@id']==='way/461606578'&&z<visitN.z+8
+    return {y,road,label:label??(toMandir?'Naulakha Mandir Road':undefined)}
   }
   const temple=(v)=>({x:east+v*Math.sin(heading),z:south+v*Math.cos(heading),yaw:heading})
 
@@ -130,7 +135,7 @@ export function streets(data,field){
     {name:'Sonepur Junction',...stationParking},
     {name:'Old Sonpur–Hajipur bridge',...mid(named('Old sonpur-hajipur bridge'))},
     {name:'New Sonpur–Hajipur bridge',...mid(named('new sonpur - hajipur bridge'))},
-    visitN,melaGate
+    visitN,melaGate,visitGaj
   ]
   const fairStops=[melaGate,...sectors.map(({name,sites})=>{
     const [x,z]=sites[0],road=near(x,z)

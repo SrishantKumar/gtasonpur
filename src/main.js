@@ -1,3 +1,4 @@
+import {gajGrah,visitGaj,gx,gz} from './world/gajGrah.js'
 import {melaMarkets} from './world/melaMarkets.js'
 import {clearOfFair} from './world/melaDistrict.js'
 import {mela} from './world/mela.js'
@@ -75,7 +76,7 @@ async function start(){
   const replaced=new Set(data.homes.filter(h=>h.id===footprint||h.parts.some(r=>r[0].some(stationLot)||r[0].some(inCourt)||r[0].some(naulakhaLot))).map(h=>h.id))
   data.homes=data.homes.filter(h=>!replaced.has(h.id))
   const secondTemple=naulakha(palette,data.homes)
-  data.trees=data.trees.filter(p=>!inCourt(p)&&!naulakhaLot(p)&&!stationLot(p)&&!inMela(p)&&clearOfFair(p))
+  data.trees=data.trees.filter(p=>!inCourt(p)&&!naulakhaLot(p)&&!stationLot(p)&&!inMela(p)&&clearOfFair(p)&&Math.hypot(p[0]-gx,p[1]-gz)>6)
   // Approximate the tree cover from the west-bank sequence. Check the
   // same footprints and journeys that the player will collide with.
   const bank=field.spans[0]
@@ -96,6 +97,8 @@ async function start(){
   const fair=mela(new T.TextureLoader().load('/mela-2023.png'))
   layers.Mela=fair.root
   layers.Markets=melaMarkets()
+  const monument=gajGrah()
+  layers.GajGrah=monument.root
   scene.add(ground,...Object.values(layers))
   const site=await secondTemple
   scene.add(site.root)
@@ -111,6 +114,7 @@ async function start(){
     nav.jump({name:'Old Gandak Bridge',x,z,yaw:Math.atan2(-span.c,-span.s)})
   }
   if(new URLSearchParams(location.search).has('mela'))nav.jump(melaGate)
+  if(new URLSearchParams(location.search).has('gaj'))nav.jump(visitGaj)
   const lights=festival(layers.Mandir)
   await garage(nav)
   const refresh=hud(nav,world,data.homes)
@@ -147,6 +151,8 @@ async function start(){
     else sun.target.position.set(p.x,0,p.z)
     refresh()
     site.night.visible=lights.visible=p.night
+    monument.root.visible=Math.hypot(camera.position.x-gx,camera.position.z-gz)<350
+    monument.night.visible=p.night
     palette.night.value=p.night?1:0
     render(sun.target.position,p.night,!!target?.userData.drone)
     loading.hidden=true

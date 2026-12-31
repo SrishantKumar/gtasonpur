@@ -3,6 +3,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {load,X,Z,project} from '../src/data/map.js'
+import {gajGrah,gx,gz,islandRadius,visitGaj} from '../src/world/gajGrah.js'
 import {clearOfFair,grounds} from '../src/world/melaDistrict.js'
 import {inMela,melaGate,connectMela,melaPoint,plots} from '../src/world/melaSite.js'
 import {streets} from '../src/world/streets.js'
@@ -15,6 +16,29 @@ data.homes=data.homes.filter(h=>h.id!==footprint&&!h.parts.some(r=>r[0].some(inC
 data.trees=data.trees.filter(t=>!inCourt(t)&&!naulakhaLot(t)&&!stationLot(t)&&!inMela(t)&&clearOfFair(t))
 connectMela(data.features)
 const world=streets(data)
+test('Gaj Grah faces north and leaves the bridge roundabout clear',()=>{
+  const ctx={fillRect(){},strokeRect(){},fillText(){}}
+  global.document={createElement:()=>({getContext:()=>ctx})}
+  let root
+  try{
+    root=gajGrah().root
+    assert.equal(root.children.length,4)
+  }finally{delete global.document}
+  assert.deepEqual([root.position.x,root.position.z],project([85.18720,25.69175]))
+  assert.ok(root.getWorldDirection(new T.Vector3()).z<-.999)
+  assert.equal(world.sample(gx,gz),null)
+  assert.equal(world.sample(gx+islandRadius,gz,.5,false,true),null)
+  assert.equal(world.sample(visitGaj.x,visitGaj.z).label,'Gaj Grah')
+  const circle=world.roads.filter(r=>r.p['@id']==='way/461606580')
+  assert.ok(circle.length>0)
+  for(const r of circle)for(let i=0;i<=10;i++)
+    assert.ok(world.sample(r.a+r.dx*i/10,r.b+r.dz*i/10,1,false,true)?.road)
+  const fromStatue=networkFor(world.roads,true)(visitGaj)
+  assert.ok(fromStatue(world.places[4]))
+  const route=fromStatue(visitN)
+  assert.ok(route.points.some(p=>p.z>gz+10&&p.z<gz+11&&Math.abs(p.x-gx)<2))
+  assert.equal(world.sample(gx+5,gz+20).label,'Naulakha Mandir Road')
+})
 test('Mela connects to the city, has clear driving lanes and solid stalls and rides',()=>{
   assert.deepEqual([melaGate.x,melaGate.z],project([85.18318,25.69318]))
   for(const mounted of [false,true])
