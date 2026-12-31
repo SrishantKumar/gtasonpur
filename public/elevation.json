@@ -1,0 +1,25 @@
+{
+  "note": "Estimated game metres relative to water. Control locations are mapped road vertices. Heights are adjustable, not surveyed.",
+  "bridge": {
+    "road": "way/44692422",
+    "rail": ["way/44692399", "way/816839299"],
+    "height": 10,
+    "railHeight": 10,
+    "ramp": 120,
+    "pierSpacing": 30,
+    "westPortal": 84,
+    "eastPortal": 45,
+    "width": 7.6,
+    "railWidth": 5.2,
+    "trussHeight": 6.1
+  },
+  "embankment": 1.25,
+  "bedDepth": 3,
+  "radius": 155,
+  "deckPoints": [],
+  "points": [
+    {"lat":25.6917719,"lon":85.1889662,"height":1.2},
+    {"lat":25.6919112,"lon":85.1962144,"height":1.5},
+    {"lat":25.6919407,"lon":85.1978553,"height":0.4}
+  ]
+}

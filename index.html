@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Sonepur • Srishant Kumar</title></head>
+<body>
+<canvas id="game" aria-label="Sonepur open world"></canvas>
+<div id="actions">
+<button id="customize"><kbd>G</kbd> Garage</button>
+<button id="wide" title="Expanded third person · Drag to look, scroll to zoom" aria-pressed="false"><kbd>C</kbd> <span>Wide view</span></button>
+<button id="night"><kbd>N</kbd> <span id="lightName">Night mode</span></button>
+</div>
+<dialog id="garage" aria-label="Character and vehicle selection">
+<div class="garageInner">
+<button id="cancel" aria-label="Close garage">Close &nbsp; <kbd>Esc</kbd></button>
+<small>SONEPUR &nbsp; / &nbsp; GARAGE</small>
+<h2>Choose your character</h2>
+<div id="people" class="cards"></div>
+<h2>Choose your ride</h2>
+<div id="rides" class="cards"></div>
+<div class="confirm"><span id="feedback" role="status"></span><button id="apply">Apply &amp; play &nbsp; →</button></div>
+</div></dialog>
+<div id="signature">Built by <b>Srishant Kumar</b></div>
+<button id="radar" title="City map and quick travel (M)" aria-label="Open city map"><canvas width="420" height="420"></canvas><kbd>M</kbd></button>
+<div id="guide" hidden></div><div id="readout"><button id="ride"><kbd>E</kbd><span>Get off bike</span></button><div id="parked" hidden></div><div id="speed"><strong>000</strong> KM/H</div><div id="bar"><div></div></div><div id="street"></div></div>
+<dialog id="pause">
+<main>
+<section><small>SONEPUR &nbsp; / &nbsp; BIHAR</small><h1>Quick travel</h1>
+<div id="list"></div>
+<div id="keys"><p><b>W S</b> Accelerate / reverse</p><p><b>A D</b> Steer <b>Space</b> Brake</p><p><b>E</b> Ride / stop and get off</p><p><b>Shift</b> Run <b>Drag</b> Look around</p><p><b>Q</b> Look at trains</p><p><b>C</b> Wide view <b>Scroll</b> Zoom</p><p><b>V</b> Temple / bridge views · Esc to exit</p><p><b>N</b> Day / night <b>G</b> Garage</p><p><b>H</b> Elevation <b>R</b> Respawn <b>M</b> Map</p></div>
+</section>
+<article>
+<div id="mapTools">
+<button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomLevel" title="Show entire city">1×</button><button id="zoomIn" aria-label="Zoom in">+</button>
+<button id="locate">◎ &nbsp;My location</button>
+<button id="roadJump" hidden>Travel to road</button><button id="clearRoute" hidden>Clear pin</button>
+</div>
+<div id="atlas"><canvas width="1800" height="1321"></canvas></div><p id="routeStatus" aria-live="polite">Click the map to set a waypoint</p><div>Scroll to zoom · Drag to pan · Click a number to route · Esc to resume</div></article>
+</main>
+<footer><span>Built by Srishant Kumar</span><span>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, <a href="https://overturemaps.org/">Overture Maps Foundation</a> · Google Open Buildings · Microsoft ML Buildings · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a> · Materials by <a href="https://polyhaven.com/">Poly Haven</a></span></footer>
+<button id="resume">Resume &nbsp; <kbd>Esc</kbd></button></dialog>
+<div id="loading">SONEPUR</div>
+<script type="module" src="/src/main.js"></script></body></html>

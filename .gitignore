@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.venv/
+*.tmp.geojson
+.DS_Store
+*.tmp.geojson.state
+
+# Local inspection captures and frame atlases
+/previews/

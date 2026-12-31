@@ -1,0 +1,90 @@
+import {nx,nz,pointN} from '../world/naulakhaSite.js'
+import * as T from 'three'
+import {east,south,heading} from '../world/mandir.js'
+
+// Reference angles: courtyard rear, rear three-quarter, street balcony, sanctum.
+const hariharnath=[
+  [-.63, .61, 64, 5.6, 5.2, 33],
+  [.84, .74, 65, 5.9, 4.6, 36],
+  [Math.PI-.55,.49,48,8,6,36],
+  [Math.PI+.35,.48,35,3,7.8,37],
+  [Math.PI,-.32,10.15,15.25,5.65,77],
+  [Math.PI+.9,-.07,12,15.1,3.46,65],
+  [Math.PI+.39,-.25,6.95,4.1,3.76,83],
+  [Math.PI,.072,4.24,-1.22,1.80,49],
+  [Math.PI/2,.08,9,1.3,1.88,55],
+  [Math.PI,-.335,9.7,1.18,8.54,82]
+]
+export function templeView(camera,p,bridge){
+  // Local camera and target points. Select the nearest temple on entering V.
+  const views=[
+    [0,4.25,13.3,0,9.6,-4.6,74],
+    [14,24,24,0,9,-6,52],
+    [2,36,8,0,5,-19,59],
+    [0,2.04,-7.44,0,2.94,-10.24,87],
+    [-4.45,2.34,-10.75,0,4.05,-17.1,71],
+    [0,2.5,-20.3,0,2.99,-32,65],
+    [0,2.39,-27.34,0,2.86,-32,61],
+    [2.1,2.56,-20.72,0,2.9,-9,72]
+  ]
+  const query=new URLSearchParams(location.search)
+  const drone=[
+    [170,37,157,162,12,-18,43],
+    [108,92,247,275,4,-29,49],
+    [25,39,103,142,8,-4,56],
+    [392,107,195,370,3,-41,48]
+  ]
+  let flying=query.has('drone')
+  let second=query.has('naulakha')
+  let shots=flying?drone:second?views:hariharnath
+  let mode=flying?Number(query.get("drone"))||1:Number(query.get(second?'naulakha':'mandir'))||0
+  if(!shots[mode-1])mode=0
+  const toggle=()=>{
+    if(p.paused)return
+    if(!mode){
+      second=Math.hypot(p.x-nx,p.z-nz)<Math.hypot(p.x-east,p.z-south)
+      const [x,z]=bridge.local(p.x,p.z)
+      flying=x> -90&&x<bridge.length+90&&Math.abs(z)<140
+      shots=flying?drone:second?views:hariharnath
+    }
+    mode=(mode+1)%(shots.length+1)
+    document.body.classList.toggle('aerial',!!mode)
+    p.aerial=!!mode
+    if(!mode)camera.fov=57
+  }
+  if(mode){p.aerial=true;document.body.classList.add('aerial')}
+  window.addEventListener('keydown',e=>{
+    if(e.repeat||e.metaKey||e.ctrlKey||p.paused)return
+    if(e.code==='KeyV')toggle()
+    if(mode&&(e.code==='Escape'||e.code==='KeyM')){mode=shots.length;toggle()}
+  },true)
+  const target=new T.Vector3()
+  target.userData={}
+  return ()=>{
+    if(!mode)return null
+    if(flying){
+      const [a,h,b,c,y,d,fov]=drone[mode-1]
+      const [x,z]=bridge.at(a,b),[tx,tz]=bridge.at(c,d)
+      camera.position.set(x,h,z)
+      target.set(tx,y,tz)
+      camera.lookAt(target);camera.fov=fov;camera.updateProjectionMatrix()
+      target.userData.drone=true
+      return target
+    }
+    target.userData.drone=false
+    if(second){
+      const [u,h,v,tx,ty,tz,fov]=views[mode-1]
+      const eye=pointN(u,v),aim=pointN(tx,tz)
+      target.set(aim.x,ty,aim.z)
+      camera.position.set(eye.x,h,eye.z)
+      camera.lookAt(target);camera.fov=fov;camera.updateProjectionMatrix()
+      return target
+    }
+    const [angle,pitch,d,z,y,fov]=shots[mode-1]
+    target.set(east+z*Math.sin(heading),y,south+z*Math.cos(heading))
+    camera.position.setFromSphericalCoords(d,Math.PI/2-pitch,heading+Math.PI+angle).add(target)
+    camera.lookAt(target)
+    camera.fov=fov;camera.updateProjectionMatrix()
+    return target
+  }
+}
