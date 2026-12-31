@@ -84,6 +84,8 @@ The red coaches travel east towards Hajipur and the blue coaches travel west tow
 
 ## Sonepur Mela
 
+[@sudeepsagar1807](https://github.com/sudeepsagar1807) contributed the fairground coordinates, the 2023 visitor map and the reference video used to design the market lanes and rides.
+
 Press **M** and choose **8 · Sonepur Mela** to travel to the entrance. Select the numbered map pin for directions. Follow the market lane through the arch or take the loop past the rides. **N** switches lighting, **V** cycles three views and **Esc** returns to play.
 
 Open `/?mela=0` for the gate or `/?mela=1&night=1` for the illuminated aerial view. The east approach is pinned at 25.69318° N, 85.18318° E. Open **M → Mela guide** to compare the game roads with the 2023 sketch, route to each sector or travel directly. The sector locations are approximate. The attractions are animated scenery and cannot be boarded.
